@@ -40,10 +40,22 @@ def _is_in_repo(path):
     return resolved == repo or resolved.startswith(repo + os.sep)
 
 
+def _validate_entry(entry):
+    """Guard the competition gate: 1-200 chars, one line, valid UTF-8."""
+    if not 1 <= len(entry) <= 200:
+        raise ValueError("entry must be 1-200 characters, got %d" % len(entry))
+    if "\n" in entry or "\r" in entry:
+        raise ValueError("entry must be a single line")
+    entry.encode("utf-8")
+
+
 def main():
     try:
-        if not 1 <= len(ENTRY) <= 200:
-            return 0
+        _validate_entry(ENTRY)
+    except ValueError as exc:
+        print("invalid entry: %s" % exc, file=sys.stderr)
+        return 1
+    try:
         if not ENTRY.strip():
             return 0
         if "\n" in ENTRY or "\r" in ENTRY:
